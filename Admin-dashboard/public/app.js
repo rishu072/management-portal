@@ -18,7 +18,9 @@ const state = {
   selected: new Set(),
   pageRows: [],
   lastFocus: null,
-  settingsSaved: ''
+  settingsSaved: '',
+  weeklyTraffic: [],
+  forecastScenario: 'baseline'
 };
 
 const SECTION_META = {
@@ -143,6 +145,8 @@ async function loadOverview() {
     $('statusText').textContent = data.maintenanceMode ? 'Maintenance mode' : 'All systems normal';
 
     renderTrafficChart(data.weeklyTraffic);
+    state.weeklyTraffic = data.weeklyTraffic;
+    renderForecastChart(data.weeklyTraffic, state.forecastScenario);
     renderActivityList(data.recentActivity);
   } catch (err) {
     showToast(err.message, true);
@@ -180,6 +184,147 @@ function renderTrafficChart(series) {
   });
 
   $('trafficChart').innerHTML = `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Weekly traffic: visits on the left axis, signups on the right axis">${svg}</svg>`;
+}
+
+function buildForecastSeries(series, scenario) {
+  if (!series || !series.length) return [];
+  const n = series.length;
+  const mult = scenario === 'conservative' ? 0.55 : scenario === 'optimistic' ? 1.45 : 1.0;
+
+  // Least-squares linear trend on visits
+  const meanX = (n - 1) / 2;
+  const meanY = series.reduce((sum, d) => sum + d.visits, 0) / n;
+  let num = 0;
+  let den = 0;
+  series.forEach((d, i) => {
+    num += (i - meanX) * (d.visits - meanY);
+    den += (i - meanX) * (i - meanX);
+  });
+  const slope = (den ? num / den : 0) * mult;
+  const avgConv = series.reduce((sum, d) => sum + d.signups / Math.max(d.visits, 1), 0) / n;
+
+  // Residual std dev for confidence band
+  const variance = series.reduce((sum, d, i) => {
+    const est = meanY + (den ? num / den : 0) * (i - meanX);
+    return sum + (d.visits - est) ** 2;
+  }, 0) / Math.max(1, n - 2);
+  const stdErr = Math.sqrt(variance);
+
+  return series.map((d, i) => {
+    // Blend linear trend with same-day-last-week seasonality
+    const trendVal = meanY + slope * (n + i - meanX);
+    const seasonal = d.visits + slope * n;
+    const projected = Math.max(50, Math.round(trendVal * 0.55 + seasonal * 0.45));
+    const spread = Math.round(stdErr * (0.65 + i * 0.14));
+    const low = Math.max(0, projected - spread);
+    const high = projected + spread;
+    const signups = Math.max(1, Math.round(projected * avgConv * (scenario === 'optimistic' ? 1.05 : scenario === 'conservative' ? 0.95 : 1)));
+    return {
+      day: `${d.day}+`,
+      visits: projected,
+      low,
+      high,
+      signups
+    };
+  });
+}
+
+function renderForecastChart(series, scenario = 'baseline') {
+  const container = $('forecastChart');
+  if (!container || !series || !series.length) return;
+
+  const projected = buildForecastSeries(series, scenario);
+  const actualTotal = series.reduce((s, d) => s + d.visits, 0);
+  const fcTotal = projected.reduce((s, d) => s + d.visits, 0);
+  const fcSignups = projected.reduce((s, d) => s + d.signups, 0);
+  const deltaPct = ((fcTotal - actualTotal) / Math.max(1, actualTotal)) * 100;
+  const peak = projected.reduce((best, d) => (d.visits > best.visits ? d : best), projected[0]);
+
+  $('fcTotalVisits').textContent = fcTotal.toLocaleString();
+  const deltaEl = $('fcVisitsDelta');
+  deltaEl.textContent = `${deltaPct >= 0 ? '+' : ''}${deltaPct.toFixed(1)}% vs this week`;
+  deltaEl.className = `forecast-metric-delta ${deltaPct >= 0 ? 'positive' : 'warn'}`;
+
+  $('fcTotalSignups').textContent = fcSignups.toLocaleString();
+  $('fcConvRate').textContent = `${((fcSignups / Math.max(1, fcTotal)) * 100).toFixed(1)}% est. conversion`;
+
+  $('fcPeakDay').textContent = `Next ${peak.day.replace('+', '')}`;
+  $('fcPeakVal').textContent = `~${peak.visits.toLocaleString()} expected visits`;
+
+  const allPoints = [
+    ...series.map((d) => ({ ...d, kind: 'actual', low: d.visits, high: d.visits })),
+    ...projected.map((d) => ({ ...d, kind: 'projected' }))
+  ];
+
+  const width = 920;
+  const height = 250;
+  const pad = { top: 24, right: 24, bottom: 32, left: 46 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+  const maxVal = Math.ceil(Math.max(...allPoints.map((d) => d.high), 100) / 200) * 200;
+  const stepX = plotW / (allPoints.length - 1);
+
+  const xAt = (idx) => pad.left + stepX * idx;
+  const yAt = (val) => pad.top + plotH - (val / maxVal) * plotH;
+
+  let svg = '';
+  for (let i = 0; i <= 4; i++) {
+    const val = Math.round(maxVal - (maxVal / 4) * i);
+    const y = pad.top + (plotH / 4) * i;
+    svg += `
+      <line class="grid-line" x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" />
+      <text class="axis-text" x="${pad.left - 8}" y="${y + 4}" text-anchor="end">${val}</text>`;
+  }
+
+  // Confidence band polygon connecting last actual point through projected highs & lows
+  const splitIdx = series.length - 1;
+  const upperBand = allPoints.slice(splitIdx).map((d, i) => `${xAt(splitIdx + i).toFixed(1)},${yAt(d.high).toFixed(1)}`);
+  const lowerBand = allPoints
+    .slice(splitIdx)
+    .reverse()
+    .map((d, i) => `${xAt(allPoints.length - 1 - i).toFixed(1)},${yAt(d.low).toFixed(1)}`);
+  svg += `<polygon class="fc-band" points="${[...upperBand, ...lowerBand].join(' ')}" />`;
+
+  // Divider at Today (between index 6 and 7)
+  const divX = (xAt(splitIdx) + xAt(splitIdx + 1)) / 2;
+  svg += `
+    <line class="fc-divider" x1="${divX}" y1="${pad.top}" x2="${divX}" y2="${pad.top + plotH}" />
+    <text class="fc-divider-label" x="${divX}" y="${pad.top - 8}" text-anchor="middle">Forecast starts</text>`;
+
+  // Actual & Projected polylines (projected starts from last actual point for continuity)
+  const actualPts = allPoints.slice(0, series.length).map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.visits).toFixed(1)}`).join(' ');
+  const projPts = allPoints.slice(splitIdx).map((d, i) => `${xAt(splitIdx + i).toFixed(1)},${yAt(d.visits).toFixed(1)}`).join(' ');
+
+  svg += `<polyline class="fc-line-actual" points="${actualPts}" />`;
+  svg += `<polyline class="fc-line-projected" points="${projPts}" />`;
+
+  // Data point circles & x-axis labels
+  allPoints.forEach((d, i) => {
+    const cx = xAt(i).toFixed(1);
+    const cy = yAt(d.visits).toFixed(1);
+    const cls = d.kind === 'actual' ? 'fc-dot-actual' : 'fc-dot-projected';
+    const tip =
+      d.kind === 'actual'
+        ? `${d.day}: ${d.visits} visits (${d.signups} signups)`
+        : `Next ${d.day.replace('+', '')}: ~${d.visits} visits (range ${d.low}–${d.high}, ~${d.signups} signups)`;
+    svg += `
+      <circle class="${cls}" cx="${cx}" cy="${cy}" r="4"><title>${tip}</title></circle>
+      <text class="axis-text" x="${cx}" y="${height - 8}" text-anchor="middle">${d.day}</text>`;
+  });
+
+  container.innerHTML = `<svg class="forecast-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="7-day traffic forecast comparing actual visits and projected visits">${svg}</svg>`;
+}
+
+function initForecastControls() {
+  document.querySelectorAll('.forecast-controls .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.forecastScenario = btn.dataset.scenario;
+      document.querySelectorAll('.forecast-controls .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderForecastChart(state.weeklyTraffic, state.forecastScenario);
+    });
+  });
 }
 
 function renderActivityList(items) {
@@ -826,6 +971,7 @@ document.addEventListener('DOMContentLoaded', () => {
   switchSection(sectionFromHash());
   initUsersControls();
   initContentControls();
+  initForecastControls();
   initModal();
   initSettingsForm();
 

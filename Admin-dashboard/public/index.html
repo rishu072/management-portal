@@ -212,6 +212,47 @@
               <ul id="activityList" class="activity-list"></ul>
             </article>
           </div>
+
+          <!-- Future Forecast Analysis Card -->
+          <article class="card forecast-card">
+            <div class="card-header forecast-header">
+              <div>
+                <h2 class="card-title">7-Day Traffic Forecast</h2>
+                <p class="card-desc">Trend projection for visits and signups based on recent momentum</p>
+              </div>
+              <div class="forecast-controls" role="group" aria-label="Forecast scenario">
+                <button type="button" class="seg-btn" data-scenario="conservative">Conservative</button>
+                <button type="button" class="seg-btn active" data-scenario="baseline">Baseline</button>
+                <button type="button" class="seg-btn" data-scenario="optimistic">Optimistic</button>
+              </div>
+            </div>
+
+            <div class="forecast-summary" id="forecastSummary">
+              <div class="forecast-metric">
+                <span class="forecast-metric-label">Projected Visits (7d)</span>
+                <strong class="forecast-metric-val" id="fcTotalVisits">—</strong>
+                <span class="forecast-metric-delta" id="fcVisitsDelta">—</span>
+              </div>
+              <div class="forecast-metric">
+                <span class="forecast-metric-label">Projected Signups (7d)</span>
+                <strong class="forecast-metric-val" id="fcTotalSignups">—</strong>
+                <span class="forecast-metric-delta" id="fcConvRate">—</span>
+              </div>
+              <div class="forecast-metric">
+                <span class="forecast-metric-label">Expected Peak Day</span>
+                <strong class="forecast-metric-val" id="fcPeakDay">—</strong>
+                <span class="forecast-metric-delta" id="fcPeakVal">—</span>
+              </div>
+            </div>
+
+            <div class="chart-legend forecast-legend">
+              <span class="legend-item"><span class="legend-line solid"></span>Actual (last 7d)</span>
+              <span class="legend-item"><span class="legend-line dashed"></span>Projected (next 7d)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-range"></span>Confidence range</span>
+            </div>
+
+            <div class="chart-container" id="forecastChart"></div>
+          </article>
         </section>
 
         <!-- USERS SECTION -->
