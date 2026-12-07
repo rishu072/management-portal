@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaPulse Admin Dashboard</title>
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name" id="brandSiteName">Fieldnote</div>
+          <div class="brand-sub">Workspace</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="overview">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+          </span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-section="users">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </span>
+          <span>Users</span>
+        </button>
+        <button class="nav-item" data-section="content">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+          </span>
+          <span>Content</span>
+        </button>
+        <button class="nav-item" data-section="settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-badge">
+          <div class="avatar">ER</div>
+          <div class="admin-meta">
+            <div class="admin-name">Elena Rostova</div>
+            <div class="admin-role">Super Admin</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Overview</h1>
+            <p id="pageSubtitle" class="page-subtitle">Traffic, team members, and recent updates</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">All systems normal</span></span>
+          <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+          <button id="quickAddBtn" class="btn btn-primary">+ New User</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- OVERVIEW SECTION -->
+        <section id="section-overview" class="page-section active">
+          <div class="stats-grid">
+            <article class="stat-card accent-indigo">
+              <div class="stat-header">
+                <span class="stat-label">Total Users</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statTotalUsers">0</div>
+              <div class="stat-trend positive" id="statUsersTrend">&nbsp;</div>
+            </article>
+
+            <article class="stat-card accent-emerald">
+              <div class="stat-header">
+                <span class="stat-label">Active Sessions</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statActiveSessions">0</div>
+              <div class="stat-trend positive">Updated continuously</div>
+            </article>
+
+            <article class="stat-card accent-sky">
+              <div class="stat-header">
+                <span class="stat-label">Published Content</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statPublishedContent">0</div>
+              <div class="stat-trend">Updated this week</div>
+            </article>
+
+            <article class="stat-card accent-amber">
+              <div class="stat-header">
+                <span class="stat-label">Recent Activity</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statRecentEvents">0</div>
+              <div class="stat-trend">Logged in the last 24h</div>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <!-- Chart Card -->
+            <article class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Weekly Website Traffic</h2>
+                  <p class="card-desc">Daily page visits &amp; new signups over the last 7 days</p>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-swatch swatch-primary"></span>Visits (left axis)</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-secondary"></span>Signups (right axis)</span>
+                </div>
+              </div>
+              <div class="chart-container" id="trafficChart"></div>
+            </article>
+
+            <!-- Recent Activity Card -->
+            <article class="card activity-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Activity</h2>
+                  <p class="card-desc">Latest changes across your site</p>
+                </div>
+              </div>
+              <ul id="activityList" class="activity-list"></ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- USERS SECTION -->
+        <section id="section-users" class="page-section">
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="search-box">
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
+                <input type="search" id="userSearch" placeholder="Search users by name or email..." aria-label="Search users" />
+              </div>
+              <div class="toolbar-right">
+                <select id="userStatusFilter" aria-label="Filter by status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+                <button id="exportUsersBtn" class="btn btn-outline">Export CSV</button>
+                <button id="addUserBtn" class="btn btn-primary">+ Add User</button>
+              </div>
+            </div>
+
+            <div id="bulkBar" class="bulk-bar" hidden>
+              <span id="bulkCount"></span>
+              <button id="bulkDeleteBtn" class="btn btn-danger btn-sm">Delete selected</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="check-col"><input type="checkbox" id="selectAllUsers" aria-label="Select all users on this page" /></th>
+                    <th data-sort="name" class="sortable">Name <span class="sort-ind">↕</span></th>
+                    <th data-sort="email" class="sortable">Email <span class="sort-ind">↕</span></th>
+                    <th data-sort="role" class="sortable">Role <span class="sort-ind">↕</span></th>
+                    <th data-sort="status" class="sortable">Status <span class="sort-ind">↕</span></th>
+                    <th data-sort="joined" class="sortable">Joined <span class="sort-ind">↕</span></th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"><tr><td colspan="7" class="empty-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <span id="userPaginationInfo" class="pagination-info">Showing 0 of 0</span>
+              <div class="pagination-controls">
+                <button id="prevPageBtn" class="btn btn-outline btn-sm">Previous</button>
+                <span id="pageIndicator" class="page-indicator">Page 1 of 1</span>
+                <button id="nextPageBtn" class="btn btn-outline btn-sm">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTENT SECTION -->
+        <section id="section-content" class="page-section">
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="search-box">
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
+                <input type="search" id="contentSearch" placeholder="Search articles by title or author..." aria-label="Search content" />
+              </div>
+              <div class="toolbar-right">
+                <select id="contentStatusFilter" aria-label="Filter by status">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Published">Published</option>
+                  <option value="Review">Review</option>
+                  <option value="Draft">Draft</option>
+                </select>
+                <button id="addContentBtn" class="btn btn-primary">+ New Entry</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Author</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="contentTableBody"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS SECTION -->
+        <section id="section-settings" class="page-section">
+          <div class="card settings-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Website Configuration</h2>
+                <p class="card-desc">Manage global settings for your dynamic website</p>
+              </div>
+            </div>
+            <form id="settingsForm" class="form-grid" novalidate>
+              <div class="form-group">
+                <label for="settingSiteName">Website Name</label>
+                <input type="text" id="settingSiteName" name="siteName" required />
+                <span class="field-error" id="err-siteName"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="settingSupportEmail">Support Email</label>
+                <input type="email" id="settingSupportEmail" name="supportEmail" required />
+                <span class="field-error" id="err-supportEmail"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="settingDefaultRole">Default New User Role</label>
+                <select id="settingDefaultRole" name="defaultRole">
+                  <option value="Viewer">Viewer</option>
+                  <option value="Author">Author</option>
+                </select>
+              </div>
+
+              <div class="form-group toggle-group">
+                <label class="toggle-row">
+                  <input type="checkbox" id="settingAllowReg" name="allowRegistrations" />
+                  <span>Allow new user registrations</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="settingMaintenance" name="maintenanceMode" />
+                  <span>Enable maintenance mode</span>
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="settingsSaveBtn" disabled>Save Settings</button>
+                <button type="button" class="btn btn-outline" id="settingsResetBtn" disabled>Reset</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal for Add/Edit User & Content -->
+  <div id="modalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Record</h3>
+        <button id="modalCloseBtn" class="icon-btn" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <form id="modalForm" novalidate>
+        <div id="modalFields" class="modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" id="modalCancelBtn" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSubmitBtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAction" class="toast-action" hidden>Undo</button></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
